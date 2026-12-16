@@ -7,6 +7,9 @@ function App() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [keywordResult, setKeywordResult] = useState(null);
+const [keywordLoading, setKeywordLoading] = useState(false);
+const [keywordError, setKeywordError] = useState("");
   const [history, setHistory] = useState(() => {
   return JSON.parse(localStorage.getItem("tanglexHistory") || "[]");
 });
@@ -31,7 +34,7 @@ useEffect(() => {
     setResult(null);
 
     try {
-      const response = await fetch("http://localhost:8000/predict", {
+     const response = await fetch("http://localhost:8002/predict", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -60,7 +63,38 @@ useEffect(() => {
       setLoading(false);
     }
   };
+const extractKeywords = async () => {
+  if (!inputText.trim()) {
+    setKeywordError("Please enter text to extract keywords.");
+    return;
+  }
 
+  setKeywordLoading(true);
+  setKeywordError("");
+  setKeywordResult(null);
+
+  try {
+    const response = await fetch("http://localhost:8002/keywords", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Keyword extraction failed.");
+    }
+
+    setKeywordResult(data);
+  } catch (err) {
+    setKeywordError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setKeywordLoading(false);
+  }
+};
 const copyResult = async () => {
   if (!result) return;
 
@@ -233,6 +267,12 @@ const sentenceCount = inputText.trim()
               <button onClick={analyzeText} disabled={loading}>
                 {loading ? "Analyzing..." : "Analyze Sentiment"}
               </button>
+              <button
+  onClick={extractKeywords}
+  disabled={keywordLoading}
+>
+  {keywordLoading ? "Extracting..." : "Extract Keywords"}
+</button>
             </div>
           </div>
 
@@ -294,6 +334,30 @@ const sentenceCount = inputText.trim()
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+                    {keywordError && <p className="error">{keywordError}</p>}
+
+          {keywordResult && (
+            <div className="result">
+              <h3>Keyword Extraction Results</h3>
+
+              <p>
+                Total Keywords: {keywordResult.total_keywords}
+              </p>
+
+              {keywordResult.keywords.length > 0 ? (
+                <div className="keyword-list">
+                  {keywordResult.keywords.map((item) => (
+                    <div className="keyword-item" key={item.keyword}>
+                      <strong>{item.keyword}</strong>
+                      <span>Frequency: {item.frequency}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p>No important keywords found.</p>
+              )}
             </div>
           )}
         </section>

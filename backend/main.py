@@ -1,6 +1,6 @@
 
 from pathlib import Path
-
+from backend.keyword_extractor import extract_keywords
 import joblib
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -71,4 +71,26 @@ def predict(request: PredictionRequest):
         "input_text": text,
         "predicted_sentiment": str(prediction),
         "confidence": confidence
+    }
+
+class KeywordRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/keywords")
+def keywords(request: KeywordRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    extracted_keywords = extract_keywords(text)
+
+    return {
+        "input_text": text,
+        "keywords": extracted_keywords,
+        "total_keywords": len(extracted_keywords)
     }

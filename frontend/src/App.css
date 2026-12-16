@@ -557,3 +557,30 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.keyword-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 20px;
+  background: #f1edff;
+  border: 1px solid #ded5ff;
+  border-radius: 12px;
+  min-width: 110px;
+}
+
+.keyword-item strong {
+  color: #5935b5;
+  font-size: 17px;
+}
+
+.keyword-item span {
+  color: #666;
+  font-size: 13px;
+}
