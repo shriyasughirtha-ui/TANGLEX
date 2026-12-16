@@ -1,0 +1,74 @@
+
+from pathlib import Path
+
+import joblib
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = BASE_DIR / "models" / "tfidf_char_baseline.joblib"
+
+model = joblib.load(MODEL_PATH)
+
+app = FastAPI(
+    title="TANGLEX API",
+    description="Tamil-English Code-Mixed Sentiment Analysis",
+    version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+    "http://localhost:5173",
+    "http://localhost:5174"
+],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+
+class PredictionRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to TANGLEX API",
+        "status": "running"
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy",
+        "model": "Character TF-IDF"
+    }
+
+
+@app.post("/predict")
+def predict(request: PredictionRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a valid sentence."
+        )
+
+    prediction = model.predict([text])[0]
+    probabilities = model.predict_proba([text])[0]
+
+    confidence = {
+        label: round(float(probability) * 100, 2)
+        for label, probability in zip(model.classes_, probabilities)
+    }
+
+    return {
+        "input_text": text,
+        "predicted_sentiment": str(prediction),
+        "confidence": confidence
+    }
