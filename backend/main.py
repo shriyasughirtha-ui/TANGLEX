@@ -5,6 +5,8 @@ import joblib
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from backend.keyword_extractor import extract_keywords
+from backend.emotion_detector import detect_emotion
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "tfidf_char_baseline.joblib"
@@ -93,4 +95,27 @@ def keywords(request: KeywordRequest):
         "input_text": text,
         "keywords": extracted_keywords,
         "total_keywords": len(extracted_keywords)
+    }
+
+class EmotionRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/emotion")
+def emotion(request: EmotionRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    result = detect_emotion(text)
+
+    return {
+        "input_text": text,
+        "predicted_emotion": result["predicted_emotion"],
+        "confidence": result["confidence"],
+        "emotion_scores": result["emotion_scores"]
     }

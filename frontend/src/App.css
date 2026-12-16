@@ -584,3 +584,34 @@ footer {
   color: #666;
   font-size: 13px;
 }
+
+.emotion-button {
+  background: linear-gradient(135deg, #7652c9, #a16ee8);
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+
+.emotion-button:hover {
+  transform: translateY(-2px);
+}
+
+.emotion-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.emotion-result {
+  margin-top: 24px;
+  border-left: 5px solid #9064d8;
+  background: #faf7ff;
+}
+
+.emotion-result h2 {
+  color: #6842b5;
+  font-size: 28px;
+}

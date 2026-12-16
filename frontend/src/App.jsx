@@ -6,6 +6,9 @@ function App() {
   const [inputText, setInputText] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+const [emotionResult, setEmotionResult] = useState(null);
+const [emotionLoading, setEmotionLoading] = useState(false);
+const [emotionError, setEmotionError] = useState("");
   const [error, setError] = useState("");
   const [keywordResult, setKeywordResult] = useState(null);
 const [keywordLoading, setKeywordLoading] = useState(false);
@@ -95,6 +98,40 @@ const extractKeywords = async () => {
     setKeywordLoading(false);
   }
 };
+
+const analyzeEmotion = async () => {
+  if (!inputText.trim()) {
+    setEmotionError("Please enter text to detect emotions.");
+    return;
+  }
+
+  setEmotionLoading(true);
+  setEmotionError("");
+  setEmotionResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8003/emotion", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Emotion detection failed.");
+    }
+
+    setEmotionResult(data);
+  } catch (err) {
+    setEmotionError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setEmotionLoading(false);
+  }
+};
+
 const copyResult = async () => {
   if (!result) return;
 
@@ -268,6 +305,13 @@ const sentenceCount = inputText.trim()
                 {loading ? "Analyzing..." : "Analyze Sentiment"}
               </button>
               <button
+  className="emotion-button"
+  onClick={analyzeEmotion}
+  disabled={emotionLoading}
+>
+  {emotionLoading ? "Detecting Emotion..." : "Detect Emotion"}
+</button>
+              <button
   onClick={extractKeywords}
   disabled={keywordLoading}
 >
@@ -360,6 +404,56 @@ const sentenceCount = inputText.trim()
               )}
             </div>
           )}
+
+{emotionError && <p className="error">{emotionError}</p>}
+
+{emotionResult && (
+  <div className="result emotion-result">
+    <h3>Emotion Detection Result</h3>
+
+    <h2>
+      {emotionResult.predicted_emotion === "Happiness" && "😊"}
+      {emotionResult.predicted_emotion === "Sadness" && "😢"}
+      {emotionResult.predicted_emotion === "Anger" && "😠"}
+      {emotionResult.predicted_emotion === "Fear" && "😨"}
+      {emotionResult.predicted_emotion === "Surprise" && "😲"}
+      {emotionResult.predicted_emotion === "Neutral" && "😐"}
+      {" "}
+      {emotionResult.predicted_emotion}
+    </h2>
+
+    <p>
+      Keyword-based confidence: {emotionResult.confidence}%
+    </p>
+
+    <p>Emotion keyword scores</p>
+
+    {Object.entries(emotionResult.emotion_scores).map(
+      ([emotion, score]) => (
+        <div className="confidence" key={emotion}>
+          <div className="confidence-label">
+            <span>{emotion}</span>
+            <span>{score}</span>
+          </div>
+
+          <div className="progress">
+            <div
+              className="progress-fill"
+              style={{
+                width: `${
+                  Math.max(...Object.values(emotionResult.emotion_scores)) > 0
+                    ? (score / Math.max(...Object.values(emotionResult.emotion_scores))) * 100
+                    : 0
+                }%`
+              }}
+            />
+          </div>
+        </div>
+      )
+    )}
+  </div>
+)}
+
         </section>
       </main>
 
