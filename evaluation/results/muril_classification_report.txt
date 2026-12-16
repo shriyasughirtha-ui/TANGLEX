@@ -1,0 +1,19 @@
+MuRIL Test Evaluation
+
+Accuracy: 0.6348314606741573
+Macro F1: 0.37206246567973733
+
+                precision    recall  f1-score   support
+
+      Positive     0.7931    0.7673    0.7800      1564
+      Negative     0.2504    0.5115    0.3362       305
+Mixed_feelings     0.0000    0.0000    0.0000       267
+
+      accuracy                         0.6348      2136
+     macro avg     0.3478    0.4262    0.3721      2136
+  weighted avg     0.6165    0.6348    0.6191      2136
+
+Confusion Matrix:
+[[1200  364    0]
+ [ 149  156    0]
+ [ 164  103    0]]

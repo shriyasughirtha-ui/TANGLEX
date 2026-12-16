@@ -1,0 +1,108 @@
+
+=======================================================
+tfidf_auto_weighted
+
+                precision    recall  f1-score   support
+
+      Positive     0.8343    0.7468    0.7881      1564
+      Negative     0.3506    0.4656    0.4000       305
+Mixed_feelings     0.1813    0.2247    0.2007       267
+
+      accuracy                         0.6414      2136
+     macro avg     0.4554    0.4790    0.4629      2136
+  weighted avg     0.6836    0.6414    0.6593      2136
+
+Confusion Matrix:
+[[1168  182  214]
+ [ 106  142   57]
+ [ 126   81   60]]
+
+=======================================================
+tfidf_char_baseline
+
+                precision    recall  f1-score   support
+
+      Positive     0.8510    0.7084    0.7732      1564
+      Negative     0.3415    0.5049    0.4074       305
+Mixed_feelings     0.2115    0.3034    0.2492       267
+
+      accuracy                         0.6287      2136
+     macro avg     0.4680    0.5056    0.4766      2136
+  weighted avg     0.6983    0.6287    0.6555      2136
+
+Confusion Matrix:
+[[1108  215  241]
+ [  90  154   61]
+ [ 104   82   81]]
+
+=======================================================
+tfidf_combined_baseline
+
+                precision    recall  f1-score   support
+
+      Positive     0.8343    0.7468    0.7881      1564
+      Negative     0.3506    0.4656    0.4000       305
+Mixed_feelings     0.1813    0.2247    0.2007       267
+
+      accuracy                         0.6414      2136
+     macro avg     0.4554    0.4790    0.4629      2136
+  weighted avg     0.6836    0.6414    0.6593      2136
+
+Confusion Matrix:
+[[1168  182  214]
+ [ 106  142   57]
+ [ 126   81   60]]
+
+=======================================================
+tfidf_logistic_baseline
+
+                precision    recall  f1-score   support
+
+      Positive     0.8433    0.6880    0.7577      1564
+      Negative     0.3246    0.4852    0.3890       305
+Mixed_feelings     0.1708    0.2584    0.2057       267
+
+      accuracy                         0.6053      2136
+     macro avg     0.4462    0.4772    0.4508      2136
+  weighted avg     0.6851    0.6053    0.6361      2136
+
+Confusion Matrix:
+[[1076  221  267]
+ [  89  148   68]
+ [ 111   87   69]]
+
+=======================================================
+tfidf_svm_baseline
+
+                precision    recall  f1-score   support
+
+      Positive     0.8001    0.8600    0.8290      1564
+      Negative     0.3887    0.3377    0.3614       305
+Mixed_feelings     0.2158    0.1536    0.1794       267
+
+      accuracy                         0.6971      2136
+     macro avg     0.4682    0.4504    0.4566      2136
+  weighted avg     0.6683    0.6971    0.6810      2136
+
+Confusion Matrix:
+[[1345  116  103]
+ [ 156  103   46]
+ [ 180   46   41]]
+
+=======================================================
+tfidf_weighted_baseline
+
+                precision    recall  f1-score   support
+
+      Positive     0.7948    0.8913    0.8403      1564
+      Negative     0.4633    0.3311    0.3862       305
+Mixed_feelings     0.2256    0.1386    0.1717       267
+
+      accuracy                         0.7172      2136
+     macro avg     0.4946    0.4537    0.4661      2136
+  weighted avg     0.6763    0.7172    0.6919      2136
+
+Confusion Matrix:
+[[1394   77   93]
+ [ 170  101   34]
+ [ 190   40   37]]

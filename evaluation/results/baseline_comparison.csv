@@ -1,0 +1,7 @@
+Model,Accuracy,Macro_F1
+Automatically Weighted Logistic Regression,65.06,0.4771
+Combined Word + Character TF-IDF,65.06,0.4771
+Character TF-IDF + Logistic Regression,63.13,0.4766
+Word TF-IDF + Logistic Regression,62.62,0.4673
+Custom Weighted Logistic Regression,71.11,0.4618
+Combined TF-IDF + Linear SVM,68.67,0.4415
