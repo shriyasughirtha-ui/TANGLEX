@@ -3,12 +3,16 @@ import { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
-  const [inputText, setInputText] = useState("");
+
   const [result, setResult] = useState(null);
+const [aspectResult, setAspectResult] = useState(null);
+const [aspectLoading, setAspectLoading] = useState(false);
+const [aspectError, setAspectError] = useState("");
   const [loading, setLoading] = useState(false);
 const [emotionResult, setEmotionResult] = useState(null);
 const [emotionLoading, setEmotionLoading] = useState(false);
 const [emotionError, setEmotionError] = useState("");
+const [inputText, setInputText] = useState("");
   const [error, setError] = useState("");
   const [keywordResult, setKeywordResult] = useState(null);
 const [keywordLoading, setKeywordLoading] = useState(false);
@@ -96,6 +100,39 @@ const extractKeywords = async () => {
     setKeywordError(err.message || "Unable to connect to the backend.");
   } finally {
     setKeywordLoading(false);
+  }
+};
+
+const analyzeAspects = async () => {
+  if (!inputText.trim()) {
+    setAspectError("Please enter text for aspect analysis.");
+    return;
+  }
+
+  setAspectLoading(true);
+  setAspectError("");
+  setAspectResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8003/aspects", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Aspect analysis failed.");
+    }
+
+    setAspectResult(data);
+  } catch (err) {
+    setAspectError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setAspectLoading(false);
   }
 };
 
@@ -317,6 +354,13 @@ const sentenceCount = inputText.trim()
 >
   {keywordLoading ? "Extracting..." : "Extract Keywords"}
 </button>
+<button
+  className="aspect-button"
+  onClick={analyzeAspects}
+  disabled={aspectLoading}
+>
+  {aspectLoading ? "Analyzing Aspects..." : "Analyze Aspects"}
+</button>
             </div>
           </div>
 
@@ -453,6 +497,30 @@ const sentenceCount = inputText.trim()
     )}
   </div>
 )}
+
+{aspectError && <p className="error">{aspectError}</p>}
+
+{aspectResult && (
+  <div className="result aspect-result">
+    <h3>Aspect-Based Sentiment Analysis</h3>
+
+    {aspectResult.aspects.length === 0 ? (
+      <p>No known aspects detected. Try mentioning story, acting, music, or climax.</p>
+    ) : (
+      aspectResult.aspects.map((item) => (
+        <div className="confidence" key={item.aspect}>
+          <div className="confidence-label">
+            <span>{item.aspect}</span>
+            <span>{item.sentiment}</span>
+          </div>
+        </div>
+      ))
+    )}
+
+    <p>Total aspects detected: {aspectResult.total_aspects}</p>
+  </div>
+)}
+
 
         </section>
       </main>

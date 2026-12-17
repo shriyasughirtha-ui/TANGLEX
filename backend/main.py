@@ -4,6 +4,7 @@ from backend.keyword_extractor import extract_keywords
 import joblib
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from backend.aspect_analyzer import analyze_aspects
 from pydantic import BaseModel, Field
 from backend.keyword_extractor import extract_keywords
 from backend.emotion_detector import detect_emotion
@@ -119,3 +120,26 @@ def emotion(request: EmotionRequest):
         "confidence": result["confidence"],
         "emotion_scores": result["emotion_scores"]
     }
+
+class AspectRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/aspects")
+def aspects(request: AspectRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    results = analyze_aspects(text)
+
+    return {
+        "input_text": text,
+        "aspects": results,
+        "total_aspects": len(results)
+    }
+

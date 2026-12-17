@@ -615,3 +615,35 @@ footer {
   color: #6842b5;
   font-size: 28px;
 }
+
+.aspect-button {
+  background: linear-gradient(135deg, #287c9e, #45a6bd);
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
+
+.aspect-button:hover {
+  transform: translateY(-2px);
+}
+
+.aspect-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.aspect-result {
+  margin-top: 24px;
+  border-left: 5px solid #3198ae;
+  background: #f1fbfd;
+}
+
+.aspect-result h3 {
+  color: #247c91;
+  font-size: 22px;
+}
+
