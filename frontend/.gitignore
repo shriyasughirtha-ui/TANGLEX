@@ -28,3 +28,16 @@ node_modules/
 # Frontend build and cache
 .vite/
 coverage/
+# Trained MuRIL model (large files)
+models/tanglex-muril-experiment-2/
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Model files
+*.safetensors
+models/
+
+# Temporary files
+*.log

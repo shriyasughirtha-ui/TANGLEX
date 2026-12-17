@@ -2,13 +2,18 @@
 from pathlib import Path
 from backend.keyword_extractor import extract_keywords
 import joblib
+from backend.language_detector import detect_language_ratio
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from backend.sarcasm_detector import detect_sarcasm
+from backend.readability_analyzer import analyze_readability
 from backend.tanglish_normalizer import normalize_tanglish
 from backend.aspect_analyzer import analyze_aspects
 from pydantic import BaseModel, Field
+from backend.sentence_language_detector import detect_sentence_languages
 from backend.keyword_extractor import extract_keywords
 from backend.emotion_detector import detect_emotion
+from backend.muril_sentiment import predict_muril_sentiment
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "tfidf_char_baseline.joblib"
@@ -36,7 +41,24 @@ app.add_middleware(
 class PredictionRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2000)
 
+@app.post("/muril-predict")
+def muril_predict(request: PredictionRequest):
+    text = request.text.strip()
 
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    result = predict_muril_sentiment(text)
+
+    return {
+        "input_text": text,
+        "predicted_sentiment": result["sentiment"],
+        "confidence": result["confidence"],
+        "probabilities": result["probabilities"]
+    }
 @app.get("/")
 def home():
     return {
@@ -163,4 +185,88 @@ def normalize_text(request: NormalizeRequest):
     return {
         "original_text": text,
         "normalized_text": normalized_text
+    }
+
+class LanguageRatioRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/language-ratio")
+def language_ratio(request: LanguageRatioRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    result = detect_language_ratio(text)
+
+    return {
+        "input_text": text,
+        "language_analysis": result
+    }
+
+class SarcasmRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/sarcasm")
+def sarcasm_analysis(request: SarcasmRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    result = detect_sarcasm(text)
+
+    return {
+        "input_text": text,
+        "sarcasm_analysis": result
+    }
+
+class ReadabilityRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/readability")
+def readability_analysis(request: ReadabilityRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    result = analyze_readability(text)
+
+    return {
+        "input_text": text,
+        "readability_analysis": result
+    }
+
+class SentenceLanguageRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/sentence-language")
+def sentence_language_analysis(request: SentenceLanguageRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    result = detect_sentence_languages(text)
+
+    return {
+        "input_text": text,
+        "sentence_language_analysis": result
     }

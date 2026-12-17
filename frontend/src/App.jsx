@@ -5,10 +5,29 @@ import "./App.css";
 function App() {
 
   const [result, setResult] = useState(null);
+  const [murilResult, setMurilResult] = useState(null);
+const [murilLoading, setMurilLoading] = useState(false);
+const [murilError, setMurilError] = useState("");
 const [aspectResult, setAspectResult] = useState(null);
 const [aspectLoading, setAspectLoading] = useState(false);
 const [aspectError, setAspectError] = useState("");
   const [loading, setLoading] = useState(false);
+
+const [sentenceLanguageResult, setSentenceLanguageResult] = useState(null);
+const [sentenceLanguageLoading, setSentenceLanguageLoading] = useState(false);
+const [sentenceLanguageError, setSentenceLanguageError] = useState("");
+
+const [sarcasmResult, setSarcasmResult] = useState(null);
+const [sarcasmLoading, setSarcasmLoading] = useState(false);
+const [sarcasmError, setSarcasmError] = useState("");
+
+const [readabilityResult, setReadabilityResult] = useState(null);
+const [readabilityLoading, setReadabilityLoading] = useState(false);
+const [readabilityError, setReadabilityError] = useState("");
+
+  const [languageResult, setLanguageResult] = useState(null);
+const [languageLoading, setLanguageLoading] = useState(false);
+const [languageError, setLanguageError] = useState("");
 const [emotionResult, setEmotionResult] = useState(null);
 const [emotionLoading, setEmotionLoading] = useState(false);
 const [emotionError, setEmotionError] = useState("");
@@ -73,6 +92,106 @@ useEffect(() => {
       setLoading(false);
     }
   };
+const analyzeMuril = async () => {
+  if (!inputText.trim()) {
+    setMurilError("Please enter a sentence to analyze.");
+    return;
+  }
+
+  setMurilLoading(true);
+  setMurilError("");
+  setMurilResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8004/muril-predict", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "MuRIL prediction failed.");
+    }
+
+    setMurilResult(data);
+  } catch (err) {
+    setMurilError(err.message || "Unable to connect to MuRIL.");
+  } finally {
+    setMurilLoading(false);
+  }
+};
+const analyzeReadability = async () => {
+  if (!inputText.trim()) {
+    setReadabilityError("Please enter text to analyze.");
+    return;
+  }
+
+  setReadabilityLoading(true);
+  setReadabilityError("");
+  setReadabilityResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8004/readability", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Readability analysis failed.");
+    }
+
+    setReadabilityResult(data);
+  } catch (err) {
+    setReadabilityError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setReadabilityLoading(false);
+  }
+};
+
+const analyzeSentenceLanguage = async () => {
+  if (!inputText.trim()) {
+    setSentenceLanguageError("Please enter text to analyze.");
+    return;
+  }
+
+  setSentenceLanguageLoading(true);
+  setSentenceLanguageError("");
+  setSentenceLanguageResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8004/sentence-language", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Sentence language analysis failed.");
+    }
+
+    setSentenceLanguageResult(data);
+  } catch (err) {
+    setSentenceLanguageError(
+      err.message || "Unable to connect to the backend."
+    );
+  } finally {
+    setSentenceLanguageLoading(false);
+  }
+};
+
 const extractKeywords = async () => {
   if (!inputText.trim()) {
     setKeywordError("Please enter text to extract keywords.");
@@ -172,6 +291,73 @@ const normalizeText = async () => {
     setNormalizeLoading(false);
   }
 };
+
+const analyzeLanguageRatio = async () => {
+  if (!inputText.trim()) {
+    setLanguageError("Please enter text to analyze.");
+    return;
+  }
+
+  setLanguageLoading(true);
+  setLanguageError("");
+  setLanguageResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8004/language-ratio", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Language ratio analysis failed.");
+    }
+
+    setLanguageResult(data);
+  } catch (err) {
+    setLanguageError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setLanguageLoading(false);
+  }
+};
+
+const analyzeSarcasm = async () => {
+  if (!inputText.trim()) {
+    setSarcasmError("Please enter text to analyze.");
+    return;
+  }
+
+  setSarcasmLoading(true);
+  setSarcasmError("");
+  setSarcasmResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8004/sarcasm", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Sarcasm analysis failed.");
+    }
+
+    setSarcasmResult(data);
+  } catch (err) {
+    setSarcasmError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setSarcasmLoading(false);
+  }
+};
+
 const analyzeEmotion = async () => {
   if (!inputText.trim()) {
     setEmotionError("Please enter text to detect emotions.");
@@ -374,9 +560,51 @@ const sentenceCount = inputText.trim()
                 Clear
               </button>
 
+<button
+  className="sarcasm-button"
+  onClick={analyzeSarcasm}
+  disabled={sarcasmLoading}
+>
+  {sarcasmLoading ? "Analyzing..." : "Detect Sarcasm"}
+</button>
+
+
+<button
+  className="language-button"
+  onClick={analyzeLanguageRatio}
+  disabled={languageLoading}
+>
+  {languageLoading ? "Analyzing..." : "Language Ratio"}
+</button>
+
+<button
+  className="sentence-language-button"
+  onClick={analyzeSentenceLanguage}
+  disabled={sentenceLanguageLoading}
+>
+  {sentenceLanguageLoading
+    ? "Analyzing..."
+    : "Sentence Language Analysis"}
+</button>
+
+<button
+  className="readability-button"
+  onClick={analyzeReadability}
+  disabled={readabilityLoading}
+>
+  {readabilityLoading ? "Analyzing..." : "Readability Analysis"}
+</button>
+
               <button onClick={analyzeText} disabled={loading}>
                 {loading ? "Analyzing..." : "Analyze Sentiment"}
               </button>
+              <button
+  className="muril-button"
+  onClick={analyzeMuril}
+  disabled={murilLoading}
+>
+  {murilLoading ? "Analyzing with MuRIL..." : "MuRIL Sentiment Analysis"}
+</button>
               <button
   className="emotion-button"
   onClick={analyzeEmotion}
@@ -467,6 +695,43 @@ const sentenceCount = inputText.trim()
               ))}
             </div>
           )}
+          {murilError && <p className="error">{murilError}</p>}
+
+{murilResult && (
+  <div className="result muril-result">
+    <h3>MuRIL Contextual Sentiment Analysis</h3>
+
+    <h2>
+      {murilResult.predicted_sentiment.replace("_", " ")}
+    </h2>
+
+    <p>
+      Prediction Confidence: {murilResult.confidence}%
+    </p>
+
+    <p>Sentiment Probability Scores</p>
+
+    {Object.entries(murilResult.probabilities).map(
+      ([label, score]) => (
+        <div className="confidence" key={label}>
+          <div className="confidence-label">
+            <span>{label.replace("_", " ")}</span>
+            <span>{score}%</span>
+          </div>
+
+          <div className="progress">
+            <div
+              className={`progress-fill ${label.toLowerCase()}`}
+              style={{ width: `${score}%` }}
+            />
+          </div>
+        </div>
+      )
+    )}
+
+    <p>Model: Fine-tuned MuRIL</p>
+  </div>
+)}
                     {keywordError && <p className="error">{keywordError}</p>}
 
           {keywordResult && (
@@ -587,6 +852,144 @@ const sentenceCount = inputText.trim()
     </div>
   </div>
 )}
+
+{languageError && <p className="error">{languageError}</p>}
+
+{languageResult && (
+  <div className="result language-result">
+    <h3>Tamil-English Language Ratio</h3>
+
+    <div className="confidence">
+      <div className="confidence-label">
+        <span>English Words</span>
+        <span>{languageResult.language_analysis.english_count}</span>
+      </div>
+      <p>{languageResult.language_analysis.english_percentage}%</p>
+    </div>
+
+    <div className="confidence">
+      <div className="confidence-label">
+        <span>Tanglish Words</span>
+        <span>{languageResult.language_analysis.tanglish_count}</span>
+      </div>
+      <p>{languageResult.language_analysis.tanglish_percentage}%</p>
+    </div>
+
+    <p>Total words: {languageResult.language_analysis.total_words}</p>
+    <p>Words classified: {languageResult.language_analysis.total_detected}</p>
+  </div>
+)}
+
+{sarcasmError && <p className="error">{sarcasmError}</p>}
+
+{sarcasmResult && (
+  <div className="result sarcasm-result">
+    <h3>Sarcasm Detection Results</h3>
+
+    <h4>
+      {sarcasmResult.sarcasm_analysis.sarcasm_detected
+        ? "Possible Sarcasm Detected"
+        : "No Clear Sarcasm Detected"}
+    </h4>
+
+    <p>
+      Positive words: {
+        sarcasmResult.sarcasm_analysis.positive_words.join(", ") || "None"
+      }
+    </p>
+
+    <p>
+      Negative words: {
+        sarcasmResult.sarcasm_analysis.negative_words.join(", ") || "None"
+      }
+    </p>
+
+    <p>
+      {sarcasmResult.sarcasm_analysis.explanation}
+    </p>
+  </div>
+)}
+
+{readabilityError && <p className="error">{readabilityError}</p>}
+
+{readabilityResult && (
+  <div className="result readability-result">
+    <h3>Text Complexity & Readability</h3>
+
+    <div className="confidence">
+      <div className="confidence-label">
+        <span>Word Count</span>
+        <span>{readabilityResult.readability_analysis.word_count}</span>
+      </div>
+    </div>
+
+    <div className="confidence">
+      <div className="confidence-label">
+        <span>Sentence Count</span>
+        <span>{readabilityResult.readability_analysis.sentence_count}</span>
+      </div>
+    </div>
+
+    <p>
+      Average Word Length: {
+        readabilityResult.readability_analysis.average_word_length
+      }
+    </p>
+
+    <p>
+      Average Sentence Length: {
+        readabilityResult.readability_analysis.average_sentence_length
+      }
+    </p>
+
+    <h4>
+      Complexity: {
+        readabilityResult.readability_analysis.complexity
+      }
+    </h4>
+
+    <h4>
+      Readability Score: {
+        readabilityResult.readability_analysis.readability_score
+      }/100
+    </h4>
+
+    <p>Higher scores indicate simpler text.</p>
+  </div>
+)}
+
+{sentenceLanguageError && (
+  <p className="error">{sentenceLanguageError}</p>
+)}
+
+{sentenceLanguageResult && (
+  <div className="result sentence-language-result">
+    <h3>Sentence-Level Language Analysis</h3>
+
+    <p>
+      Total Sentences: {
+        sentenceLanguageResult.sentence_language_analysis.total_sentences
+      }
+    </p>
+
+    {sentenceLanguageResult.sentence_language_analysis.sentences.map(
+      (item, index) => (
+        <div className="sentence-item" key={index}>
+          <p>
+            <strong>Sentence {index + 1}:</strong> {item.sentence}
+          </p>
+
+          <h4>Language: {item.language}</h4>
+
+          <p>English words: {item.english_words}</p>
+          <p>Tanglish words: {item.tanglish_words}</p>
+        </div>
+      )
+    )}
+  </div>
+)}
+
+
       </main>
 
       <section className="about">
