@@ -646,4 +646,33 @@ footer {
   color: #247c91;
   font-size: 22px;
 }
+.normalize-button {
+  background: linear-gradient(135deg, #7652a8, #a17bd1);
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: transform 0.2s ease;
+}
 
+.normalize-button:hover {
+  transform: translateY(-2px);
+}
+
+.normalize-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.normalize-result {
+  margin-top: 24px;
+  border-left: 5px solid #8b65b5;
+  background: #f8f4fc;
+}
+
+.normalize-result h3 {
+  color: #7652a8;
+  font-size: 22px;
+}

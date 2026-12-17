@@ -4,6 +4,7 @@ from backend.keyword_extractor import extract_keywords
 import joblib
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from backend.tanglish_normalizer import normalize_tanglish
 from backend.aspect_analyzer import analyze_aspects
 from pydantic import BaseModel, Field
 from backend.keyword_extractor import extract_keywords
@@ -143,3 +144,23 @@ def aspects(request: AspectRequest):
         "total_aspects": len(results)
     }
 
+class NormalizeRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/normalize")
+def normalize_text(request: NormalizeRequest):
+    text = request.text.strip()
+
+    if not text:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter valid text."
+        )
+
+    normalized_text = normalize_tanglish(text)
+
+    return {
+        "original_text": text,
+        "normalized_text": normalized_text
+    }

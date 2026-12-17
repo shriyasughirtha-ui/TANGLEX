@@ -12,6 +12,9 @@ const [aspectError, setAspectError] = useState("");
 const [emotionResult, setEmotionResult] = useState(null);
 const [emotionLoading, setEmotionLoading] = useState(false);
 const [emotionError, setEmotionError] = useState("");
+const [normalizeResult, setNormalizeResult] = useState(null);
+const [normalizeLoading, setNormalizeLoading] = useState(false);
+const [normalizeError, setNormalizeError] = useState("");
 const [inputText, setInputText] = useState("");
   const [error, setError] = useState("");
   const [keywordResult, setKeywordResult] = useState(null);
@@ -135,7 +138,40 @@ const analyzeAspects = async () => {
     setAspectLoading(false);
   }
 };
+const normalizeText = async () => {
+  console.log("Normalize button clicked");
+  console.log("Input text:", inputText);
+  if (!inputText.trim()) {
+    setNormalizeError("Please enter text to normalize.");
+    return;
+  }
 
+  setNormalizeLoading(true);
+  setNormalizeError("");
+  setNormalizeResult(null);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8004/normalize", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: inputText }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Text normalization failed.");
+    }
+
+    setNormalizeResult(data);
+  } catch (err) {
+    setNormalizeError(err.message || "Unable to connect to the backend.");
+  } finally {
+    setNormalizeLoading(false);
+  }
+};
 const analyzeEmotion = async () => {
   if (!inputText.trim()) {
     setEmotionError("Please enter text to detect emotions.");
@@ -361,6 +397,13 @@ const sentenceCount = inputText.trim()
 >
   {aspectLoading ? "Analyzing Aspects..." : "Analyze Aspects"}
 </button>
+<button
+  className="normalize-button"
+  onClick={normalizeText}
+  disabled={normalizeLoading}
+>
+  {normalizeLoading ? "Normalizing..." : "Normalize Tanglish"}
+</button>
             </div>
           </div>
 
@@ -523,6 +566,27 @@ const sentenceCount = inputText.trim()
 
 
         </section>
+        {normalizeError && <p className="error">{normalizeError}</p>}
+
+{normalizeResult && (
+  <div className="result normalize-result">
+    <h3>Tanglish Text Normalization</h3>
+
+    <div className="confidence">
+      <div className="confidence-label">
+        <span>Original Text</span>
+      </div>
+      <p>{normalizeResult.original_text}</p>
+    </div>
+
+    <div className="confidence">
+      <div className="confidence-label">
+        <span>Normalized Text</span>
+      </div>
+      <p>{normalizeResult.normalized_text}</p>
+    </div>
+  </div>
+)}
       </main>
 
       <section className="about">
