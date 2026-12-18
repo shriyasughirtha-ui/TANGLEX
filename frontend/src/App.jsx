@@ -12,6 +12,7 @@ const [aspectResult, setAspectResult] = useState(null);
 const [aspectLoading, setAspectLoading] = useState(false);
 const [aspectError, setAspectError] = useState("");
   const [loading, setLoading] = useState(false);
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8004";
 
 const [sentenceLanguageResult, setSentenceLanguageResult] = useState(null);
 const [sentenceLanguageLoading, setSentenceLanguageLoading] = useState(false);
@@ -63,7 +64,7 @@ useEffect(() => {
     setResult(null);
 
     try {
-     const response = await fetch("http://localhost:8002/predict", {
+     const response = await fetch(`${API_BASE_URL}/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -103,7 +104,7 @@ const analyzeMuril = async () => {
   setMurilResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8004/muril-predict", {
+    const response = await fetch(`${API_BASE_URL}/muril-predict`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -135,7 +136,7 @@ const analyzeReadability = async () => {
   setReadabilityResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8004/readability", {
+    const response = await fetch(`${API_BASE_URL}/readability`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -168,7 +169,7 @@ const analyzeSentenceLanguage = async () => {
   setSentenceLanguageResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8004/sentence-language", {
+    const response = await fetch(`${API_BASE_URL}/sentence-language`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -203,7 +204,7 @@ const extractKeywords = async () => {
   setKeywordResult(null);
 
   try {
-    const response = await fetch("http://localhost:8002/keywords", {
+    const response = await fetch(`${API_BASE_URL}/keywords`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -236,7 +237,7 @@ const analyzeAspects = async () => {
   setAspectResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8003/aspects", {
+    const response = await fetch(`${API_BASE_URL}/aspects`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -270,7 +271,7 @@ const normalizeText = async () => {
   setNormalizeResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8004/normalize", {
+    const response = await fetch(`${API_BASE_URL}/normalize`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -303,7 +304,7 @@ const analyzeLanguageRatio = async () => {
   setLanguageResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8004/language-ratio", {
+    const response = await fetch(`${API_BASE_URL}/language-ratio`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -336,7 +337,7 @@ const analyzeSarcasm = async () => {
   setSarcasmResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8004/sarcasm", {
+    const response = await fetch(`${API_BASE_URL}/sarcasm`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -369,7 +370,7 @@ const analyzeEmotion = async () => {
   setEmotionResult(null);
 
   try {
-    const response = await fetch("http://127.0.0.1:8003/emotion", {
+    const response = await fetch(`${API_BASE_URL}/emotion`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

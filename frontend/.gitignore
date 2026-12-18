@@ -41,3 +41,8 @@ models/
 
 # Temporary files
 *.log
+!models/
+!models/tfidf_char_baseline.joblib
+!models/tfidf_char_baseline.joblib
+# Keep large MuRIL model files out of Git
+models/tanglex-muril-experiment-2/
