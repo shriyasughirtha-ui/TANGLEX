@@ -54,3 +54,5 @@ evaluation/results/*errors.csv
 
 # Local documentation backups
 *_backup.md
+!models/tfidf_char_baseline.joblib
+models/tanglex-muril-experiment-2/

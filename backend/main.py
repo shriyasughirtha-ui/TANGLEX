@@ -1,5 +1,6 @@
 
 from pathlib import Path
+from unittest import result
 from backend.keyword_extractor import extract_keywords
 import joblib
 from backend.language_detector import detect_language_ratio
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field
 from backend.sentence_language_detector import detect_sentence_languages
 from backend.keyword_extractor import extract_keywords
 from backend.emotion_detector import detect_emotion
-from backend.muril_sentiment import predict_muril_sentiment
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "tfidf_char_baseline.joblib"
@@ -51,7 +52,14 @@ def muril_predict(request: PredictionRequest):
             detail="Please enter valid text."
         )
 
-    result = predict_muril_sentiment(text)
+    try:
+        from backend.muril_sentiment import predict_muril_sentiment
+        result = predict_muril_sentiment(text)
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="MuRIL model is currently unavailable."
+        )
 
     return {
         "input_text": text,
