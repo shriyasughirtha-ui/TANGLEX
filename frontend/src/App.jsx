@@ -12,7 +12,7 @@ const [aspectResult, setAspectResult] = useState(null);
 const [aspectLoading, setAspectLoading] = useState(false);
 const [aspectError, setAspectError] = useState("");
   const [loading, setLoading] = useState(false);
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8004";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "https://tanglex.onrender.com";
 
 const [sentenceLanguageResult, setSentenceLanguageResult] = useState(null);
 const [sentenceLanguageLoading, setSentenceLanguageLoading] = useState(false);
