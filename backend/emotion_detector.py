@@ -1,4 +1,3 @@
-
 import re
 
 EMOTION_KEYWORDS = {
@@ -10,7 +9,7 @@ EMOTION_KEYWORDS = {
     "Sadness": [
         "sad", "cry", "upset", "lonely", "miss",
         "azhugai", "kastam", "sogam", "feeling bad",
-        "hurt", "disappointed"
+        "hurt", "disappointed", "bore", "mokka"
     ],
     "Anger": [
         "angry", "hate", "irritating", "worst", "annoyed",
@@ -26,44 +25,55 @@ EMOTION_KEYWORDS = {
     ]
 }
 
+NEGATION_WORDS = {
+    "not", "no", "never", "illa", "illai", "without"
+}
+
 
 def detect_emotion(text):
     cleaned_text = re.sub(r"[^a-zA-Z\s]", " ", text.lower())
     words = cleaned_text.split()
     normalized_text = " ".join(words)
 
-    scores = {}
+    scores = {emotion: 0 for emotion in EMOTION_KEYWORDS}
 
     for emotion, keywords in EMOTION_KEYWORDS.items():
-        score = 0
-
         for keyword in keywords:
             if " " in keyword:
                 if keyword in normalized_text:
-                    score += 1
+                    scores[emotion] += 1
             elif keyword in words:
-                score += 1
+                scores[emotion] += 1
 
-        scores[emotion] = score
+    # Handle simple negation before positive emotion words.
+    for index, word in enumerate(words):
+        if word in EMOTION_KEYWORDS["Happiness"]:
+            if index > 0 and words[index - 1] in NEGATION_WORDS:
+                scores["Happiness"] = max(
+                    0, scores["Happiness"] - 1
+                )
+                scores["Sadness"] += 1
 
     highest_score = max(scores.values())
+    total_score = sum(scores.values())
 
     if highest_score == 0:
         predicted_emotion = "Neutral"
+        confidence = 0.0
     else:
-        predicted_emotion = max(
-            scores,
-            key=scores.get
-        )
+        top_emotions = [
+            emotion
+            for emotion, score in scores.items()
+            if score == highest_score
+        ]
 
-    total_score = sum(scores.values())
+        if len(top_emotions) > 1:
+            predicted_emotion = "Mixed"
+        else:
+            predicted_emotion = top_emotions[0]
 
-    if total_score == 0:
-        confidence = 100.0
-    else:
         confidence = round(
-            (highest_score / total_score) * 100,
-            2
+            (highest_score / total_score) * 100, 2
         )
 
     return {

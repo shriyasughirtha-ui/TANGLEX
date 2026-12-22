@@ -9,6 +9,7 @@ function App() {
 const [murilLoading, setMurilLoading] = useState(false);
 const [murilError, setMurilError] = useState("");
 const [aspectResult, setAspectResult] = useState(null);
+const MURIL_API_BASE_URL = import.meta.env.VITE_MURIL_API_URL || "";
 const [aspectLoading, setAspectLoading] = useState(false);
 const [aspectError, setAspectError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -98,13 +99,17 @@ const analyzeMuril = async () => {
     setMurilError("Please enter a sentence to analyze.");
     return;
   }
+if (!MURIL_API_BASE_URL) {
+  setMurilError("MuRIL is available only in local development.");
+  return;
+}
 
   setMurilLoading(true);
   setMurilError("");
   setMurilResult(null);
 
   try {
-    const response = await fetch(`${API_BASE_URL}/muril-predict`, {
+    const response = await fetch(`${MURIL_API_BASE_URL}/muril-predict`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -1,27 +1,27 @@
+
 import re
 
 NORMALIZATION_MAP = {
     "samma": "semma",
     "semaya": "semma",
+    "semmaa": "semma",
     "superr": "super",
     "nallaa": "nalla",
     "mokkaa": "mokka",
     "rombaa": "romba",
     "worstt": "worst",
-    "boree": "bore"
+    "boree": "bore",
 }
 
 
 def normalize_tanglish(text):
-    words = text.split()
-    normalized_words = []
+    def normalize_word(match):
+        word = match.group(0).lower()
 
-    for word in words:
-        cleaned_word = re.sub(r"(.)\1{2,}", r"\1\1", word.lower())
-        normalized_word = NORMALIZATION_MAP.get(
-            cleaned_word,
-            cleaned_word
-        )
-        normalized_words.append(normalized_word)
+        # Reduce excessive repeated letters while preserving normal doubles.
+        cleaned_word = re.sub(r"(.)\1{2,}", r"\1\1", word)
 
-    return " ".join(normalized_words)
+        return NORMALIZATION_MAP.get(cleaned_word, cleaned_word)
+
+    # Normalize Latin words while preserving punctuation and spacing.
+    return re.sub(r"[A-Za-z]+", normalize_word, text)

@@ -32,21 +32,24 @@ def analyze_readability(text):
         word_count / max(sentence_count, 1), 2
     )
 
-    complexity_score = (
-        average_word_length * 2
-        + average_sentence_length
+    # Heuristic indicators, not a validated language readability formula.
+    long_word_ratio = sum(len(word) > 8 for word in words) / word_count
+
+    sentence_penalty = max(0, average_sentence_length - 12) * 2
+    word_penalty = long_word_ratio * 30
+    length_penalty = max(0, word_count - 40) * 0.5
+
+    readability_score = round(
+        max(0, min(100, 100 - sentence_penalty
+                  - word_penalty - length_penalty)), 2
     )
 
-    if complexity_score < 12:
+    if readability_score >= 75:
         complexity = "Simple"
-    elif complexity_score < 18:
+    elif readability_score >= 45:
         complexity = "Moderate"
     else:
         complexity = "Complex"
-
-    readability_score = round(
-        max(0, min(100, 100 - complexity_score * 4)), 2
-    )
 
     return {
         "word_count": word_count,
