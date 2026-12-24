@@ -281,26 +281,28 @@ Potential future work includes:
 6. Further evaluation of multilingual transformer models.
 
 These are future research directions and should not be interpreted as completed features.
-
 ## 11. Current Project Status
 
 **Completed:**
 - Dataset cleaning and preprocessing.
 - Training, validation, and test split preparation.
 - Traditional machine learning model experiments.
-- MuRIL experimentation.
+- MuRIL experimentation in local development.
 - Selected training and validation label reviews.
-- Additional probability-based hybrid experiments.
+- Independent verification and adjudication documentation.
+- Probability-based hybrid model experiments.
+- Exploratory production-model error analysis.
 - Interactive frontend and backend development.
-- Deployment configuration for the web application.
+- Deployment of the application using Netlify and Render.
+- Production API health and frontend functional verification.
 - Research and experiment documentation.
 
-**Current production approach:** Character-level TF-IDF sentiment classification.
+**Current production approach:** Character-level TF-IDF with Logistic Regression.
 
-**Research status:** Initial experiments and selected label reviews are documented. Further independent evaluation and robustness testing remain areas for future work.
+**Deployment status:** The Render backend and Netlify frontend have been checked successfully.
 
----
+**Observed limitation:** Selected production tests identified a positive Tanglish sentence that was incorrectly classified as Negative. Negative and mixed examples were classified correctly in the same three-example check.
 
-**Project:** TANGLEX  
-**Domain:** Artificial Intelligence and Natural Language Processing  
-**Focus:** Tamil-English Code-Mixed Language Understanding
+**Research status:** Initial experiments and selected label reviews are documented. Further independent evaluation, robustness testing, and improvements to contextual sentiment recognition remain future research directions.
+
+The three-example production check is a functional verification and does not represent overall model accuracy..
