@@ -374,3 +374,50 @@ Completed independent labels:
 outputs inspected on 21 December 2026. This report documents the
 observed workflow and its limitations; it does not certify the dataset
 as fully adjudicated.
+
+
+## Probability-Based Hybrid Model Experiment
+
+### Objective
+Evaluate whether combining the production Character TF-IDF model and Weight Experiment 3 using probability averaging improves sentiment classification.
+
+### Experimental setup
+- Dataset: Original validation set
+- Validation samples: 2,132
+- Production model: tfidf_char_baseline.joblib
+- Experimental model: weight_experiment_3.joblib
+- Method: Weighted average of predicted class probabilities.
+- Class order aligned before probability combination.
+- Original datasets and trained models were not modified.
+
+### Results
+
+| Model | Production Weight | Experiment 3 Weight | Accuracy | Macro F1 |
+|---|---:|---:|---:|---:|
+| Production | 100% | 0% | 0.6313 | 0.4766 |
+| Experiment 3 | 0% | 100% | 0.6914 | 0.4692 |
+| Hybrid A | 25% | 75% | 0.6848 | 0.4733 |
+| Hybrid B | 50% | 50% | 0.6764 | 0.4770 |
+| Hybrid C | 75% | 25% | 0.6628 | 0.4892 |
+
+### Best hybrid: 75% Production + 25% Experiment 3
+
+| Class | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| Mixed_feelings | 0.24 | 0.30 | 0.27 |
+| Negative | 0.38 | 0.44 | 0.40 |
+| Positive | 0.83 | 0.77 | 0.80 |
+
+### Observations
+- The 75:25 hybrid achieved the highest macro F1 among the tested configurations.
+- Its macro F1 was 0.4892, compared with 0.4766 for Production and 0.4692 for Experiment 3.
+- Experiment 3 achieved the highest validation accuracy at 69.14%.
+- The 75:25 hybrid achieved 66.28% accuracy.
+- Mixed sentiment classification remains a challenge.
+
+### Conclusion and limitations
+The 75:25 probability-based hybrid is a promising experimental candidate because of its improved macro F1. However, its lower accuracy and the repeated use of the validation set for model comparisons mean that the result does not establish generalization to unseen data.
+
+The existing production model remains unchanged. No experimental model has been deployed or substituted.
+
+A fresh independently labelled evaluation set is required before making a final model-selection decision.
