@@ -421,3 +421,71 @@ The 75:25 probability-based hybrid is a promising experimental candidate because
 The existing production model remains unchanged. No experimental model has been deployed or substituted.
 
 A fresh independently labelled evaluation set is required before making a final model-selection decision.
+
+---
+
+## 10. Exploratory Error Analysis of the Production Model
+
+**Analysis date:** 24 December 2026
+
+### 10.1 Objective
+
+Investigate selected production-model misclassifications and examine whether context-sensitive vocabulary and character-level feature interactions may contribute to errors in Tamil-English code-mixed sentiment classification. This is exploratory error analysis, not a new model evaluation or annotation audit.
+
+### 10.2 Vocabulary pattern inspection
+
+The original train, validation and test splits were inspected for rows containing at least one of the terms `bad`, `poor`, `worst` or `waste`.
+
+| Original split | Matching rows | Positive | Negative | Mixed_feelings |
+|---|---:|---:|---:|---:|
+| Train | 90 | 46 | 26 | 18 |
+| Validation | 17 | 7 | 7 | 3 |
+| Test | 18 | 12 | 5 | 1 |
+| **Total** | **125** | **65** | **38** | **22** |
+
+These counts represent rows containing one or more of the searched terms. They do not represent 125 independently verified annotation errors. The same word may occur in different contexts, including negation, sarcasm, comparisons, criticism of different entities and expressions defending a film.
+
+Examples of apparently conflicting positive-labelled texts include `Worst movie in vikram sir list i ever seen` and `Vfx very very poor, worst to see in screen...waste`. Other positive-labelled examples use negative-sounding terms to criticize people who dislike a film or to contrast different films. Context is therefore essential when interpreting these labels.
+
+### 10.3 Production-model prediction examples
+
+The saved production pipeline was inspected locally. It uses character-level TF-IDF with character n-grams of length 2 to 5, up to 50,000 features, and Logistic Regression with balanced class weights.
+
+The following examples were tested against the local saved pipeline. The first example was also checked against the deployed prediction API, which returned the same prediction and probabilities.
+
+| Input text | Predicted label | Mixed_feelings | Negative | Positive |
+|---|---|---:|---:|---:|
+| Intha movie romba super ah irukku | Negative | 12.57% | 45.15% | 42.28% |
+| This movie is very very super sankar sir | Negative | 9.01% | 47.21% | 43.79% |
+| Thala ajith super movie 2019 ini vereoru level ayirikum thala ajith | Positive | 17.10% | 8.63% | 74.27% |
+
+The first two examples demonstrate errors on sentences that appear positive in context. The third demonstrates that the model can correctly predict a positive sentence containing the words `super` and `movie`. These selected examples illustrate specific behaviour and must not be interpreted as an estimate of overall model accuracy.
+
+### 10.4 Character-feature inspection
+
+The character-level TF-IDF features and Logistic Regression coefficients were inspected for the two incorrectly classified examples. Positive evidence included character sequences associated with `super`, while some other character sequences contributed to the Negative decision score. For the second example, sequences from `very` also contributed to the Negative score despite the positive context.
+
+This inspection illustrates how character n-gram contributions can interact in a sentence. Individual fragments are not necessarily meaningful sentiment indicators, and their contributions do not establish a causal explanation for the prediction. The model does not explicitly understand sentence meaning, negation, praise, sarcasm or the target of criticism.
+
+### 10.5 Interpretation and limitations
+
+1. Negative-sounding vocabulary does not reliably indicate negative sentiment in code-mixed film-related comments.
+2. The same word can be used to praise, criticize, defend or compare different films and people.
+3. Character n-gram models can learn useful spelling patterns but may struggle with sentence-level context and unfamiliar constructions.
+4. The inspected examples suggest possible label inconsistencies, but the searched rows have not undergone a new independent annotation review.
+5. Validation and test vocabulary counts are descriptive exploratory observations. They are not new performance metrics.
+6. The inspected test examples must not be used to tune the production model and then presented as an untouched final test evaluation.
+7. No original dataset, saved model, production API or deployed application was modified during this analysis.
+
+### 10.6 Recommended future improvements
+
+- Preserve the original datasets and the completed annotation-verification records.
+- Use a documented annotation guideline that explicitly addresses negation, sarcasm, target-dependent sentiment and code-mixed expressions.
+- Consider word-level and subword/contextual representations alongside character n-grams in separately tracked experiments.
+- Evaluate error categories using a newly collected, independently labelled evaluation set.
+- Keep model selection on validation data separate from one-time final evaluation on an untouched test set.
+- Report per-class precision, recall and F1, confusion matrices and representative error examples rather than relying on accuracy alone.
+
+### 10.7 Conclusion
+
+The exploratory analysis identifies context-sensitive expressions, possible annotation inconsistencies and character-feature interactions as areas that may contribute to production-model errors. The findings motivate further research but do not establish that any single factor caused the observed misclassifications. The existing production model and original datasets remain unchanged.
