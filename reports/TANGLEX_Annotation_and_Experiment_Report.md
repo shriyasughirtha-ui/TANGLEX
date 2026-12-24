@@ -489,3 +489,62 @@ This inspection illustrates how character n-gram contributions can interact in a
 ### 10.7 Conclusion
 
 The exploratory analysis identifies context-sensitive expressions, possible annotation inconsistencies and character-feature interactions as areas that may contribute to production-model errors. The findings motivate further research but do not establish that any single factor caused the observed misclassifications. The existing production model and original datasets remain unchanged.
+## 11. Production Deployment Verification
+
+**Verification date:** 24 December 2026
+
+### 11.1 Backend health check
+
+The deployed Render backend was checked using its health endpoint.
+
+| Check | Observed result |
+|---|---|
+| Backend status | healthy |
+| Loaded production model | Character TF-IDF |
+| Health endpoint | Successful response |
+
+### 11.2 Frontend verification
+
+The deployed Netlify application was opened and tested using three representative Tamil-English code-mixed sentences.
+
+| Test input | Expected sentiment | Actual prediction | Result |
+|---|---|---|---|
+| Intha movie romba super ah irukku | Positive | Negative | Incorrect |
+| Indha padam romba mokka ah irukku | Negative | Negative | Correct |
+| Story nalla irukku but climax konjam bore ah irundhuchu | Mixed_feelings | Mixed_feelings | Correct |
+
+### 11.3 Additional feature verification
+
+The following frontend features were exercised during the production checks:
+
+- Keyword extraction
+- Emotion detection
+- Aspect-based sentiment analysis
+- Tanglish text normalization
+- Tamil-English language ratio
+- Sarcasm detection
+- Readability analysis
+- Sentence-level language analysis
+- Analysis report download
+- Copy analysis result
+- Clear input and analysis results
+
+The observed outputs were returned successfully for the tested examples. These checks establish basic functional behaviour, not independently measured accuracy for every feature.
+
+### 11.4 Limitations observed
+
+The positive test sentence was incorrectly classified as Negative, with confidence scores of 45.15% Negative, 42.28% Positive and 12.57% Mixed_feelings.
+
+The negative and mixed examples were classified correctly.
+
+These results are consistent with the previously documented exploratory error analysis. They indicate that the production model still has difficulty with some positive Tanglish expressions.
+
+The emotion detector uses keyword-based confidence, which should not be interpreted as a calibrated probability. The MuRIL option also indicates that it is available only in local development.
+
+### 11.5 Conclusion
+
+The production backend health check and frontend functional checks were successful. The deployed application returned sentiment predictions and outputs from its additional analysis features.
+
+However, the three-example sentiment check identified one positive-sentiment misclassification. These observations are limited to the selected examples and do not replace evaluation on the original held-out test set.
+
+The production Character TF-IDF model, original datasets and completed annotation records were not modified during this verification.
